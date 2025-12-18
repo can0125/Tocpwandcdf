@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘礼物</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+       .gift-bounce { animation: bounce 1s infinite; }
+       .bubble {
+            position: absolute;
+            padding: 8px 12px;
+            border-radius: 15px;
+            background: linear-gradient(120deg, #ffccee, #ffb3e6);
+            color: #333;
+            font-size: 14px;
+            font-family: "Microsoft YaHei", sans-serif;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 100;
+            animation: float 6s ease-in-out infinite;
+            animation-delay: calc(var(--delay) * 0.2s);
+        }
+       .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- 音频标签：隐藏控件，循环播放，初始不自动播放 -->
+    <audio id="bgMusic" src="目及皆是你.MP3" loop>您的浏览器不支持音频播放</audio>
+    <!-- 第一个礼物弹窗 -->
+    <div id="giftPopup" class="popup">
+        <h2 class="text-2xl font-bold mb-4">你收到一份神秘礼物 </h2>
+        <div class="gift-bounce text-4xl mb-6"></div>
+        <button id="confirmBtn" class="px-6 py-2 bg-pink-500 text-white rounded-full mx-2 transition-all duration-300">确定打开</button>
+        <button id="cancelBtn" class="px-6 py-2 bg-gray-300 rounded-full mx-2 transition-all duration-300">取消打开</button>
+    </div>
+    <!-- 第二个祝福语弹窗容器 -->
+    <div id="blessingPopup" class="popup hidden" style="width: 90vw; height: 80vh; overflow: hidden;">
+        <h3 class="text-xl font-bold mb-2 text-pink-600">陈铺炜❤陈冬凤</h3>
+        <div id="bubbleContainer" class="relative w-full h-full"></div>
+    </div>
+    <script>
+        // 元素获取
+        const giftPopup = document.getElementById('giftPopup');
+        const blessingPopup = document.getElementById('blessingPopup');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const bubbleContainer = document.getElementById('bubbleContainer');
+        const bgMusic = document.getElementById('bgMusic'); // 获取音频元素
+        // 取消按钮点击事件：确认按钮放大，取消按钮缩小
+        let scale = 1;
+        cancelBtn.addEventListener('click', () => {
+            scale += 0.1;
+            confirmBtn.style.transform = `scale(${scale})`;
+            cancelBtn.style.transform = `scale(${1 - (scale - 1) * 0.8})`;
+        });
+        // 确认按钮点击事件：显示祝福弹窗 + 播放音乐 + 生成气泡
+        confirmBtn.addEventListener('click', () => {
+            giftPopup.classList.add('hidden');
+            blessingPopup.classList.remove('hidden');
+            generateBubbles();
+            bgMusic.play().catch(err => {
+                // 兼容浏览器拦截：若自动播放失败，添加手动播放按钮
+                const playBtn = document.createElement('button');
+                playBtn.className = 'fixed bottom-8 left-1/2 transform -translate-x-1/2 px-4 py-2 bg-pink-500 text-white rounded-full';
+                playBtn.textContent = '点击播放音乐';
+                playBtn.onclick = () => {
+                    bgMusic.play();
+                    playBtn.remove();
+                };
+                document.body.appendChild(playBtn);
+            });
+        });
+        // 生成100个随机祝福语气泡
+        function generateBubbles() {
+            const blessings = [
+                "新婚快乐，愿你们往后三餐四季，温暖有趣 🩷",
+                "新婚之喜，愿往后余生，朝朝暮暮皆是甜蜜☀️ ",
+                "愿你们执子之手，与子偕老，把每一个平凡日子过成诗 ",
+                "珠联璧合，佳偶天成，祝新婚快乐，白首不离 ✨",
+                "良缘永缔，相守白头 🧣",
+                "新婚大吉，岁岁无忧 ☀️",
+                "恩爱如初，岁岁年年 ",
+                "琴瑟和鸣，岁岁相依 ",
+                "天缘巧合结连理，同德同心建家园 ",
+                "愿哥嫂恩爱不渝，朝夕相伴，幸福久久☁️",
+                "愿你们平安喜乐，日日是好日 🥳",
+                "两心相印，岁岁平安 ️",
+                "佳偶天成，幸福一生 ",
+                "愿你们平淡日子有滋味，温暖岁月有芬芳 ",
+                "贺哥嫂良缘永缔，白首齐眉，往后余生皆是浪漫 🫂",
+                "祝你们执手同行，岁岁无忧，年年皆有好光景",
+                "愿哥嫂婚后生活甜如蜜，阖家欢乐，幸福安康 ",
+                "相守一生，温暖相伴 🩺",
+                "相守相惜，福寿安康",
+                "恭喜哥哥嫂子新婚大喜，往后余生，恩爱白头 ",
+                "天作之合，鸾凤和鸣，祝二位新婚快乐，家庭和睦，幸福长久 ",
+                "愿哥嫂往后余生，冷暖相知，喜乐共享，白头偕老 ",
+                "愿你们生活美满甜如蜜，事业腾飞灿若霞 ✨",
+                "温柔有趣",
+                "岁岁无忧 ",
+                "情定终生 🧣",
+                "白头相守 ",
+                "温暖相伴 ❤️",
+                "执子之手，与子偕老 🤗",
+                "恩爱相守，幸福永久 🧘",
+                "新婚之喜，福禄双全 ",
+                "鸾凤齐鸣，幸福安康 ",
+                "鸳鸯成对，福禄长久 🦸",
+                "相守相携，幸福一生 🧘",
+                "天作之合，恩爱百年 ️",
+                "愿你们新婚之喜，愿你们风雨同舟，此生尽兴 ",
+                "新婚大喜！祝哥嫂平凡日子有滋味，温暖岁月有芬芳 ",
+                "祝哥嫂琴瑟和谐，白头相守，每天都有小确幸 ⏰",
+                "新婚快乐！愿你们眼里有光，心中有爱，身边有伴，一生幸福美满 ",
+                "爱意岁岁不减，幸福年年递增 🧭",
+                "好好生活，日子自会回馈你惊喜 ",
+                "愿你们相濡以沫，幸福一生 ",
+                "朝朝欢喜",
+                "万事如意 ✨",
+                "愿你们同心永结，幸福无疆 ",
+                "新婚快乐！祝哥嫂平凡日子有滋味，温暖岁月有芬芳",
+                "愿哥嫂往后余生，冷暖相知，喜乐共享，白头偕老 ",
+                "愿你们前路有光，身后有温暖的港湾 ",
+                "愿你们岁岁年年，爱意如初 ",
+                "愿你们从容且坚定，日日安宁，岁岁无忧 ️"
+            ];
+            for (let i = 0; i < 100; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.textContent = blessings[Math.floor(Math.random() * blessings.length)];
+                const left = Math.random() * (bubbleContainer.clientWidth - 180) + 'px';
+                const top = Math.random() * (bubbleContainer.clientHeight - 60) + 'px';
+                bubble.style.left = left;
+                bubble.style.top = top;
+                bubble.style.setProperty('--delay', i);
+                bubble.style.opacity = '0';
+                bubble.style.transition = `opacity 0.5s ease ${i * 500}ms`;
+                bubbleContainer.appendChild(bubble);
+                setTimeout(() => {
+                    bubble.style.opacity = '1';
+                }, i * 500);
+            }
+        }
+    </script>
+</body>
+</html>
+
